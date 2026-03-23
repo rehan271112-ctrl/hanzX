@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS KEY GENERATOR | HANZ X</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono&display=swap');
+        :root { --purple: #8b5cf6; --bg: #0a0a0c; }
+        body { background: var(--bg); color: #e2e8f0; font-family: 'JetBrains Mono', monospace; }
+        .cyber-card { background: #16161a; border: 1px solid #2d2d35; border-radius: 12px; }
+        .input-cyber { background: #0f0f12; border: 1px solid #2d2d35; color: white; padding: 12px; border-radius: 8px; width: 100%; outline: none; transition: 0.3s; }
+        .input-cyber:focus { border-color: var(--purple); box-shadow: 0 0 10px rgba(139, 92, 246, 0.2); }
+        .btn-purple { background: #6d28d9; color: white; font-weight: bold; padding: 12px; border-radius: 8px; width: 100%; transition: 0.3s; }
+        .btn-purple:hover { background: #7c3aed; }
+        .label-text { font-size: 12px; color: #94a3b8; margin-bottom: 6px; display: block; text-transform: uppercase; font-weight: bold; }
+        .screen { display: none; min-height: 100vh; padding: 20px; flex-direction: column; align-items: center; }
+        .active { display: flex; }
+    </style>
+</head>
+<body>
+
+<div id="sc-admin" class="screen active">
+    <div class="w-full max-w-lg">
+        <h1 class="text-2xl font-bold text-white mb-6 flex justify-between items-center">
+            <span class="text-purple-500 font-['Orbitron']">NEXUS_KEYS</span>
+            <button onclick="location.reload()" class="text-xs bg-red-900/30 text-red-500 px-3 py-1 rounded border border-red-500/30">LOGOUT</button>
+        </h1>
+
+        <div class="cyber-card p-6 space-y-5">
+            <div>
+                <label class="label-text">Select Product</label>
+                <select id="prod" class="input-cyber">
+                    <option value="Drip client apk mod">Drip client apk mod</option>
+                    <option value="HG CHEAT">HG CHEAT</option>
+                    <option value="HG CHEATS3">HG CHEATS3</option>
+                    <option value="DRIP CLIENT APK MOD 123">DRIP CLIENT APK MOD 123</option>
+                    <option value="PATO34">PATO34</option>
+                    <option value="Repex X Pro Permanent">Repex X Pro Permanent</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="label-text">Validity (Days)</label>
+                <input type="number" id="validity" class="input-cyber" placeholder="Example: 7" value="7">
+            </div>
+
+            <div>
+                <label class="label-text">Key Codes (One per line)</label>
+                <textarea id="key-input" class="input-cyber h-32" placeholder="Enter key codes, one per line. Example:&#10;ABC123DEF456&#10;GHI789JKL012"></textarea>
+            </div>
+
+            <button onclick="uploadKeys()" class="btn-purple uppercase tracking-widest">Upload Keys</button>
+        </div>
+
+        <div class="mt-8">
+            <h2 class="text-purple-400 font-bold mb-4 uppercase text-sm tracking-widest">All Keys (<span id="count">0</span>)</h2>
+            <div id="key-list" class="space-y-3">
+                </div>
+            
+            <div class="mt-6 flex gap-3">
+                <button onclick="clearAll()" class="bg-red-600/20 text-red-500 border border-red-500/30 w-full py-2 rounded text-xs font-bold uppercase">Delete All</button>
+                <button onclick="alert('Keys Copied!')" class="bg-purple-600/20 text-purple-500 border border-purple-500/30 w-full py-2 rounded text-xs font-bold uppercase">Select All</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DB_KEYS = 'nexus_keys_db';
+
+    // Ambil Data dari Storage
+    function getKeys() {
+        return JSON.parse(localStorage.getItem(DB_KEYS)) || [];
+    }
+
+    // Render Tampilan List Key
+    function renderKeys() {
+        const keys = getKeys();
+        const container = document.getElementById('key-list');
+        document.getElementById('count').innerText = keys.length;
+        container.innerHTML = '';
+
+        keys.forEach((k, index) => {
+            container.innerHTML += `
+                <div class="cyber-card p-4 flex justify-between items-center border-l-4 border-l-purple-500">
+                    <div>
+                        <div class="text-white font-bold text-sm">${k.code}</div>
+                        <div class="text-[10px] text-gray-500 uppercase">${k.prod} | ${k.days} Days</div>
+                    </div>
+                    <button onclick="deleteKey(${index})" class="text-red-500 text-xs">DELETE</button>
+                </div>
+            `;
+        });
+    }
+
+    // Fungsi Upload Key (Wajib Work 100%)
+    function uploadKeys() {
+        const prod = document.getElementById('prod').value;
+        const days = document.getElementById('validity').value;
+        const rawKeys = document.getElementById('key-input').value.split('\n');
+        
+        if(!days || !rawKeys[0]) return alert("Lengkapi Product, Days, dan Key!");
+
+        let currentDb = getKeys();
+        
+        rawKeys.forEach(k => {
+            if(k.trim() !== "") {
+                currentDb.push({
+                    code: k.trim(),
+                    prod: prod,
+                    days: days,
+                    status: "active"
+                });
+            }
+        });
+
+        localStorage.setItem(DB_KEYS, JSON.stringify(currentDb));
+        document.getElementById('key-input').value = ''; // Reset input
+        alert("SUCCESS: " + rawKeys.filter(k => k.trim() !== "").length + " Keys Uploaded!");
+        renderKeys();
+    }
+
+    function deleteKey(index) {
+        let db = getKeys();
+        db.splice(index, 1);
+        localStorage.setItem(DB_KEYS, JSON.stringify(db));
+        renderKeys();
+    }
+
+    function clearAll() {
+        if(confirm("Hapus semua key?")) {
+            localStorage.removeItem(DB_KEYS);
+            renderKeys();
+        }
+    }
+
+    // Jalankan render saat buka halaman
+    window.onload = renderKeys;
+</script>
+</body>
+</html>
